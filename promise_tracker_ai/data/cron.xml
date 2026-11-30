@@ -1,0 +1,35 @@
+<odoo>
+    <record id="cron_mark_broken" model="ir.cron">
+        <field name="name">Promise Tracker: mark overdue promises as broken</field>
+        <field name="model_id" ref="model_pt_promise"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_mark_broken()</field>
+        <field name="interval_number">15</field>
+        <field name="numbercall">-1</field><field name="interval_type">minutes</field>
+    </record>
+    <record id="cron_remind" model="ir.cron">
+        <field name="name">Promise Tracker: remind before due date</field>
+        <field name="model_id" ref="model_pt_promise"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_remind()</field>
+        <field name="interval_number">15</field>
+        <field name="numbercall">-1</field><field name="interval_type">minutes</field>
+    </record>
+    <record id="cron_digest" model="ir.cron">
+        <field name="name">Promise Tracker: daily digest</field>
+        <field name="model_id" ref="model_pt_promise"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_digest()</field>
+        <field name="interval_number">1</field>
+        <field name="numbercall">-1</field><field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 03:00:00')"/>
+    </record>
+    <record id="cron_ai_detect" model="ir.cron">
+        <field name="name">Promise Tracker: AI promise detection</field>
+        <field name="model_id" ref="model_pt_ai_queue"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process()</field>
+        <field name="interval_number">5</field>
+        <field name="numbercall">-1</field><field name="interval_type">minutes</field>
+    </record>
+</odoo>

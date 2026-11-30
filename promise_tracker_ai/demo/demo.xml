@@ -1,0 +1,3 @@
+<odoo>
+    <function model="pt.promise" name="_pt_demo"/>
+</odoo>
