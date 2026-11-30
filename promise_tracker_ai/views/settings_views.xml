@@ -1,0 +1,60 @@
+<odoo>
+    <record id="res_config_settings_view_form_pt" model="ir.ui.view">
+        <field name="name">res.config.settings.promise</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-key="promise_tracker_ai" data-string="Promises" string="Promises" groups="promise_tracker_ai.group_promise_manager">
+                    <h2>Promise detection</h2><div class="row mt16 o_settings_container" name="pt_detect">
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Detect promises with rules</span><div class="text-muted">Sentences like 'we will send it by Friday' or 'kal tak bhej dunga' become promises to confirm.</div>
+                            <field name="pt_auto_detect"/>
+                        </div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">AI detection</span><div class="text-muted">Catches promises the rules miss, such as 'let me get back to you after I check stock'. Messages are read in the background.</div>
+                            <field name="pt_ai_mode"/>
+                            <div class="mt8" attrs="{'invisible': [('pt_ai_mode', '=', 'off')]}">
+                                <field name="pt_ai_provider" placeholder="Provider"/>
+                                <field name="pt_ai_key" password="True" placeholder="API key"/>
+                                <field name="pt_ai_model" placeholder="Default model"/>
+                            </div>
+                        </div></div>
+                    </div>
+                    <h2>Due dates and reminders</h2><div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Weekend</span><div class="text-muted">Detected due dates that fall on the weekend move to the next working day, unless the day was named on purpose.</div>
+                            <field name="pt_weekend"/>
+                        </div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Reminder</span><div class="text-muted">Hours before the due date to give the person a To-Do activity. 0 = no reminder.</div>
+                            <field name="pt_remind_hours"/>
+                        </div></div>
+                    </div>
+                    <h2>Alerts</h2><div class="row mt16 o_settings_container">
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Alert managers</span><div class="text-muted">When a promise breaks, the owner and Promise managers get a notification.</div>
+                            <field name="pt_alert_managers"/>
+                        </div></div>
+                        <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Daily digest</span><div class="text-muted">Each morning everyone gets an e-mail with promises to confirm, broken and due today. Managers also see their team.</div>
+                            <field name="pt_digest"/>
+                        </div></div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="pt_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'promise_tracker_ai', 'bin_size': False}</field>
+    </record>
+
+    <record id="pt_ai_queue_action" model="ir.actions.act_window">
+        <field name="name">AI Queue</field>
+        <field name="res_model">pt.ai.queue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_promise_config" name="Configuration" parent="menu_promise_root" sequence="90" groups="group_promise_manager"/>
+    <menuitem id="menu_promise_settings" name="Settings" parent="menu_promise_config" action="pt_settings_action" sequence="10"/>
+    <menuitem id="menu_promise_ai_queue" name="AI Queue" parent="menu_promise_config" action="pt_ai_queue_action" sequence="20" groups="base.group_no_one"/>
+</odoo>

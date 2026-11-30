@@ -1,0 +1,39 @@
+<odoo>
+    <record id="res_config_settings_view_form_pt_chat" model="ir.ui.view">
+        <field name="name">res.config.settings.promise.chat</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="res_config_settings_view_form_pt"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='pt_detect']" position="inside">
+                <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Discuss chats and WhatsApp</span><div class="text-muted">Also catch promises you make in Discuss chats and WhatsApp conversations (WhatsApp app needed for WhatsApp).</div>
+                    <field name="pt_detect_chat"/>
+                </div></div>
+                <div class="col-12 col-lg-6 o_setting_box"><div class="o_setting_right_pane"><span class="o_form_label">Customer promises</span><div class="text-muted">Catch promises customers make to you in incoming e-mails, e.g. 'we will pay on Friday'. The salesperson of the document follows them up.</div>
+                    <field name="pt_detect_customer"/>
+                </div></div>
+            </xpath>
+        </field>
+    </record>
+    <record id="pt_promise_view_form_chat" model="ir.ui.view">
+        <field name="name">pt.promise.form.chat</field>
+        <field name="model">pt.promise</field>
+        <field name="inherit_id" ref="pt_promise_view_form"/>
+        <field name="arch" type="xml">
+            <field name="kind" position="after"><field name="by_customer"/></field>
+        </field>
+    </record>
+    <record id="pt_promise_view_search_chat" model="ir.ui.view">
+        <field name="name">pt.promise.search.chat</field>
+        <field name="model">pt.promise</field>
+        <field name="inherit_id" ref="pt_promise_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="detected" position="after">
+                <filter name="ours" string="Our promises" domain="[('by_customer', '=', False)]"/>
+                <filter name="customer" string="Customer promises" domain="[('by_customer', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+    <record id="pt_score_action" model="ir.actions.act_window">
+        <field name="context">{'search_default_closed': 1, 'search_default_ours': 1}</field>
+    </record>
+</odoo>

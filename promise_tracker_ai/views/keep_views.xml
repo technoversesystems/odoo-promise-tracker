@@ -1,0 +1,30 @@
+<odoo>
+    <record id="pt_keep_rule_view_list" model="ir.ui.view">
+        <field name="name">pt.keep.rule.list</field>
+        <field name="model">pt.keep.rule</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_name"/>
+                <field name="kind"/>
+                <field name="domain"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="pt_keep_rule_action" model="ir.actions.act_window">
+        <field name="name">Auto-keep Rules</field>
+        <field name="res_model">pt.keep.rule</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_promise_keep_rules" name="Auto-keep Rules" parent="menu_promise_config" action="pt_keep_rule_action" sequence="15"/>
+    <record id="cron_auto_keep" model="ir.cron">
+        <field name="name">Promise Tracker: auto-keep from documents</field>
+        <field name="model_id" ref="model_pt_promise"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_keep()</field>
+        <field name="interval_number">10</field>
+        <field name="numbercall">-1</field><field name="interval_type">minutes</field>
+    </record>
+</odoo>

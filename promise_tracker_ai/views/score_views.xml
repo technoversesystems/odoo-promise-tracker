@@ -1,0 +1,60 @@
+<odoo>
+    <record id="pt_promise_view_pivot" model="ir.ui.view">
+        <field name="name">pt.promise.pivot</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <pivot string="Promise Scorecard" sample="1">
+                <field name="user_id" type="row"/>
+                <field name="kept_pct" type="measure"/>
+                <field name="on_time_pct" type="measure"/>
+                <field name="late_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="pt_promise_view_graph" model="ir.ui.view">
+        <field name="name">pt.promise.graph</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <graph string="Keep rate by person" type="bar" sample="1">
+                <field name="user_id"/>
+                <field name="kept_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="pt_promise_view_search_score" model="ir.ui.view">
+        <field name="name">pt.promise.search.score</field>
+        <field name="model">pt.promise</field>
+        <field name="inherit_id" ref="pt_promise_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="kept" position="after">
+                <filter name="closed" string="Kept or Broken" domain="[('state', 'in', ('kept', 'broken'))]"/>
+                <separator/>
+                <filter name="due_month" string="Due date" date="due_date"/>
+            </filter>
+        </field>
+    </record>
+    <record id="pt_score_action" model="ir.actions.act_window">
+        <field name="name">Scorecard</field>
+        <field name="res_model">pt.promise</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'graph', 'view_id': ref('pt_promise_view_graph')}),
+                                      (0, 0, {'view_mode': 'pivot', 'view_id': ref('pt_promise_view_pivot')})]"/>
+        <field name="context">{'search_default_closed': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No kept or broken promises yet</p>
+            <p>Keep rate = kept promises out of all kept and broken ones. On-time rate counts only promises kept before the due date.</p></field>
+    </record>
+    <menuitem id="menu_promise_score" name="Scorecard" parent="menu_promise_root" action="pt_score_action" sequence="20"/>
+
+    <record id="res_partner_view_form_pt_score" model="ir.ui.view">
+        <field name="name">res.partner.form.pt.score</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="promise_tracker_ai.res_partner_view_form_pt"/>
+        <field name="arch" type="xml">
+            <button name="action_view_pt_promises" position="after">
+                <button name="action_view_pt_promises" type="object" class="oe_stat_button" icon="fa-check-circle-o" attrs="{'invisible': [('pt_promise_count', '=', False)]}">
+                    <div class="o_stat_info"><span class="o_stat_value"><field name="pt_keep_rate" widget="integer"/>%</span><span class="o_stat_text">Kept</span></div>
+                </button>
+            </button>
+        </field>
+    </record>
+</odoo>
