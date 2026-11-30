@@ -1,0 +1,146 @@
+<odoo>
+    <record id="pt_promise_view_list" model="ir.ui.view">
+        <field name="name">pt.promise.list</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'broken' or overdue" decoration-success="state == 'kept'" decoration-muted="state == 'cancel'">
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="kind" optional="show"/>
+                <field name="due_date"/>
+                <field name="document_name" string="Document" optional="show"/>
+                <field name="source" optional="hide"/>
+                <field name="overdue" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'" decoration-warning="state == 'suggested'" decoration-danger="state == 'broken'" decoration-success="state == 'kept'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pt_promise_view_kanban" model="ir.ui.view">
+        <field name="name">pt.promise.kanban</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" highlight_color="color" group_create="false" quick_create="false">
+                <field name="color"/>
+                <field name="overdue"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="partner_id"/>
+                        <div class="d-flex justify-content-between mt-2">
+                            <field name="due_date" widget="remaining_days"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="pt_promise_view_calendar" model="ir.ui.view">
+        <field name="name">pt.promise.calendar</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <calendar date_start="due_date" color="user_id" mode="week" quick_create="0">
+                <field name="partner_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="pt_promise_view_form" model="ir.ui.view">
+        <field name="name">pt.promise.form</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Promise" class="btn-primary" invisible="state != 'suggested'"/>
+                    <button name="action_reject" type="object" string="Not a Promise" invisible="state != 'suggested'"/>
+                    <button name="action_keep" type="object" string="Mark as Kept" class="btn-primary" invisible="state not in ('open', 'broken')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('kept', 'cancel')"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state in ('open', 'suggested')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="suggested,open,kept,broken"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_document" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not document_name">
+                            <field name="document_name" string="Document" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Kept" bg_color="text-bg-success" invisible="state != 'kept'"/>
+                    <widget name="web_ribbon" title="Broken" bg_color="text-bg-danger" invisible="state != 'broken'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Send the quotation for 200 chairs"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="kind"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group>
+                            <field name="due_date"/>
+                            <field name="done_date" invisible="not done_date"/>
+                            <field name="late_hours" invisible="not late_hours"/>
+                            <field name="source"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Where it was promised" invisible="not source_text and not res_model">
+                        <field name="source_text" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                    <field name="description" placeholder="Notes..."/>
+                    <field name="overdue" invisible="1"/>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="pt_promise_view_search" model="ir.ui.view">
+        <field name="name">pt.promise.search</field>
+        <field name="model">pt.promise</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <filter name="my" string="My Promises" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="suggested" string="To Confirm" domain="[('state', '=', 'suggested')]"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="overdue" string="Overdue" domain="[('overdue', '=', True)]"/>
+                <filter name="broken" string="Broken" domain="[('state', '=', 'broken')]"/>
+                <filter name="kept" string="Kept" domain="[('state', '=', 'kept')]"/>
+                <separator/>
+                <filter name="detected" string="Detected automatically" domain="[('source', '!=', 'manual')]"/>
+                <group>
+                    <filter name="g_user" string="Promised by" context="{'group_by': 'user_id'}"/>
+                    <filter name="g_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_kind" string="Type" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="pt_promise_action" model="ir.actions.act_window">
+        <field name="name">Promises</field>
+        <field name="res_model">pt.promise</field>
+        <field name="view_mode">kanban,list,calendar,form</field>
+        <field name="context">{'search_default_my': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No promises yet</p>
+            <p>Every "I will send it by Friday" becomes a promise here, with a deadline and a reminder.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_promise_root" name="Promises" web_icon="promise_tracker_ai,static/description/icon.png" sequence="45"/>
+    <menuitem id="menu_promise_all" name="Promises" parent="menu_promise_root" action="pt_promise_action" sequence="10"/>
+</odoo>
