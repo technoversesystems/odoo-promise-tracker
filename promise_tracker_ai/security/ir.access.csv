@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_pt_promise_user,pt.promise user,pt.promise,group_promise_user,cru,"[('user_id', '=', user.id)]"
+access_pt_promise_manager,pt.promise manager,pt.promise,group_promise_manager,crud,
+access_pt_ai_queue_manager,pt.ai.queue manager,pt.ai.queue,group_promise_manager,rud,
+access_pt_keep_rule_user,pt.keep.rule user,pt.keep.rule,group_promise_user,r,
+access_pt_keep_rule_manager,pt.keep.rule manager,pt.keep.rule,group_promise_manager,crud,
+rule_promise_company,Promises: companies,pt.promise,,crud,"[('company_id', 'in', company_ids)]"
