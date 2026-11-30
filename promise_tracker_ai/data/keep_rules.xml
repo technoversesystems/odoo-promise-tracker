@@ -1,0 +1,9 @@
+<odoo noupdate="1">
+    <record id="keep_quote_sent" model="pt.keep.rule"><field name="name">Quotation sent or confirmed</field><field name="model_name">sale.order</field><field name="kind">quote</field><field name="domain">[('state', 'in', ('sent', 'sale'))]</field></record>
+    <record id="keep_so_delivered" model="pt.keep.rule"><field name="name">Sales order fully delivered</field><field name="model_name">sale.order</field><field name="kind">delivery</field><field name="domain">[('delivery_status', '=', 'full')]</field></record>
+    <record id="keep_picking_done" model="pt.keep.rule"><field name="name">Transfer done</field><field name="model_name">stock.picking</field><field name="kind">delivery</field><field name="domain">[('state', '=', 'done')]</field></record>
+    <record id="keep_invoice_paid" model="pt.keep.rule"><field name="name">Invoice paid</field><field name="model_name">account.move</field><field name="kind">payment</field><field name="domain">[('payment_state', 'in', ('paid', 'in_payment'))]</field></record>
+    <record id="keep_po_sent" model="pt.keep.rule"><field name="name">Purchase RFQ sent</field><field name="model_name">purchase.order</field><field name="kind">quote</field><field name="domain">[('state', 'in', ('sent', 'purchase'))]</field></record>
+    <record id="keep_ticket_closed" model="pt.keep.rule"><field name="name">Helpdesk ticket closed</field><field name="model_name">helpdesk.ticket</field><field name="kind">any</field><field name="domain">[('stage_id.fold', '=', True)]</field></record>
+    <record id="keep_task_done" model="pt.keep.rule"><field name="name">Task done</field><field name="model_name">project.task</field><field name="kind">any</field><field name="domain">[('state', '=', '1_done')]</field></record>
+</odoo>

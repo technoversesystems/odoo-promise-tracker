@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pt_promise_user,pt.promise user,model_pt_promise,group_promise_user,1,1,1,0
+access_pt_promise_manager,pt.promise manager,model_pt_promise,group_promise_manager,1,1,1,1
+access_pt_ai_queue_manager,pt.ai.queue manager,model_pt_ai_queue,group_promise_manager,1,1,0,1
+access_pt_keep_rule_user,pt.keep.rule user,model_pt_keep_rule,group_promise_user,1,0,0,0
+access_pt_keep_rule_manager,pt.keep.rule manager,model_pt_keep_rule,group_promise_manager,1,1,1,1

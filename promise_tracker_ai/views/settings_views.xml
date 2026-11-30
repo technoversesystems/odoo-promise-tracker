@@ -1,0 +1,60 @@
+<odoo>
+    <record id="res_config_settings_view_form_pt" model="ir.ui.view">
+        <field name="name">res.config.settings.promise</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Promises" string="Promises" name="promise_tracker_ai" groups="promise_tracker_ai.group_promise_manager">
+                    <block title="Promise detection" name="pt_detect">
+                        <setting string="Detect promises with rules" help="Sentences like 'we will send it by Friday' or 'kal tak bhej dunga' become promises to confirm.">
+                            <field name="pt_auto_detect"/>
+                        </setting>
+                        <setting string="AI detection" help="Catches promises the rules miss, such as 'let me get back to you after I check stock'. Messages are read in the background.">
+                            <field name="pt_ai_mode"/>
+                            <div class="mt8" invisible="pt_ai_mode == 'off'">
+                                <field name="pt_ai_provider" placeholder="Provider"/>
+                                <field name="pt_ai_key" password="True" placeholder="API key"/>
+                                <field name="pt_ai_model" placeholder="Default model"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Due dates and reminders" name="pt_due">
+                        <setting string="Weekend" help="Detected due dates that fall on the weekend move to the next working day, unless the day was named on purpose.">
+                            <field name="pt_weekend"/>
+                        </setting>
+                        <setting string="Reminder" help="Hours before the due date to give the person a To-Do activity. 0 = no reminder.">
+                            <field name="pt_remind_hours"/>
+                        </setting>
+                    </block>
+                    <block title="Alerts" name="pt_alerts">
+                        <setting string="Alert managers" help="When a promise breaks, the owner and Promise managers get a notification.">
+                            <field name="pt_alert_managers"/>
+                        </setting>
+                        <setting string="Daily digest" help="Each morning everyone gets an e-mail with promises to confirm, broken and due today. Managers also see their team.">
+                            <field name="pt_digest"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="pt_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'promise_tracker_ai', 'bin_size': False}</field>
+    </record>
+
+    <record id="pt_ai_queue_action" model="ir.actions.act_window">
+        <field name="name">AI Queue</field>
+        <field name="res_model">pt.ai.queue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_promise_config" name="Configuration" parent="menu_promise_root" sequence="90" groups="group_promise_manager"/>
+    <menuitem id="menu_promise_settings" name="Settings" parent="menu_promise_config" action="pt_settings_action" sequence="10"/>
+    <menuitem id="menu_promise_ai_queue" name="AI Queue" parent="menu_promise_config" action="pt_ai_queue_action" sequence="20" groups="base.group_no_one"/>
+</odoo>
